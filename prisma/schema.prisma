@@ -12,3 +12,13 @@ datasource db {
   provider = "postgresql"
 }
 
+model Appointment {
+  id          String   @id @default(cuid())
+  tutorName   String
+  petName     String
+  phone       String
+  description String
+  scheduleAt  DateTime
+
+  @@map("appointments")
+}
