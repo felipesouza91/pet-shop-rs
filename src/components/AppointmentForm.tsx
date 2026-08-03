@@ -1,6 +1,8 @@
 "use client";
 
+import { createAppointment, updateAppointment } from "@/app/actions";
 import { cn } from "@/lib/utils";
+import { Appointment } from "@/types/appointment";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, setHours, setMinutes, startOfToday } from "date-fns";
 import {
@@ -12,7 +14,7 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
 import { toast } from "sonner";
@@ -85,37 +87,66 @@ const appointmentSchema = zod
 
 type AppointmentFormData = zod.infer<typeof appointmentSchema>;
 
-const AppointmentForm: React.FC = () => {
-  const [showCallendarPoppover, setShowCallendarPopover] = useState(false);
-  const { control, handleSubmit, formState } = useForm<AppointmentFormData>({
-    resolver: zodResolver(appointmentSchema),
-    defaultValues: {
-      description: "",
-      petName: "",
-      phone: "",
-      tutorName: "",
-      scheduleAt: undefined,
-      time: "",
-    },
-  });
+type AppointmentFormProps = {
+  children?: React.ReactElement;
+  apppointment?: Appointment;
+};
 
-  const onSubmit = (data: AppointmentFormData) => {
+const AppointmentForm: React.FC<AppointmentFormProps> = ({
+  apppointment,
+  children,
+}) => {
+  console.log(apppointment);
+  const [isOpen, setIsOpen] = useState(false);
+  const [showCallendarPoppover, setShowCallendarPopover] = useState(false);
+  const { control, handleSubmit, formState, reset } =
+    useForm<AppointmentFormData>({
+      resolver: zodResolver(appointmentSchema),
+      defaultValues: {
+        description: "",
+        petName: "",
+        phone: "",
+        tutorName: "",
+        scheduleAt: undefined,
+        time: "",
+      },
+    });
+
+  const onSubmit = async (data: AppointmentFormData) => {
     const [hours, minutes] = data.time.split(":");
     const scheduleDateTime = setMinutes(
       setHours(data.scheduleAt, Number(hours)),
       Number(minutes),
     );
+    const dataToSend = { ...data, scheduleAt: scheduleDateTime };
 
-    toast.success("Agendamento criado com sucesso!");
+    if (apppointment && apppointment.id) {
+      const result = await updateAppointment(apppointment.id, dataToSend);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Agendamento atualizado com sucesso!");
+    } else {
+      const result = await createAppointment(dataToSend);
 
-    console.log(data);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Agendamento criado com sucesso!");
+    }
+
+    setIsOpen(false);
   };
 
+  useEffect(() => {
+    reset(apppointment);
+  }, [apppointment, reset]);
+
   return (
-    <Dialog>
-      <DialogTrigger
-        render={<Button variant="brand">Novo Agendamento</Button>}
-      />
+    <Dialog onOpenChange={setIsOpen} open={isOpen}>
+      <DialogTrigger render={children} />
       <DialogContent
         variant="appointment"
         overlayVariant="blurred"

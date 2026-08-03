@@ -40,7 +40,11 @@ const PeriodSection: React.FC<PeriodSectionProps> = ({ period }) => {
           </div>
         </div>
       ) : (
-        <p>Nenhum agendamento para este periodo</p>
+        <div className="p-5">
+          <p className="text-paragraph-small-size text-content-secondary">
+            Nenhum agendamento para este periodo
+          </p>
+        </div>
       )}
     </section>
   );
