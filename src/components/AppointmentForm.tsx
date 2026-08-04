@@ -79,7 +79,6 @@ const appointmentSchema = zod
         setHours(data.scheduleAt, Number(hours)),
         Number(minute),
       );
-      console.log(scheduleDateTime);
       return scheduleDateTime > new Date();
     },
     { path: ["time"], message: "O horario nao pode ser no passado" },
@@ -96,7 +95,6 @@ const AppointmentForm: React.FC<AppointmentFormProps> = ({
   apppointment,
   children,
 }) => {
-  console.log(apppointment);
   const [isOpen, setIsOpen] = useState(false);
   const [showCallendarPoppover, setShowCallendarPopover] = useState(false);
   const { control, handleSubmit, formState, reset } =

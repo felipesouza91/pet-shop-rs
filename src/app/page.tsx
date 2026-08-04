@@ -1,16 +1,36 @@
 import AppointmentForm from "@/components/AppointmentForm";
+import DatePicker from "@/components/DatePicker";
 import PeriodSection from "@/components/PeriodSection";
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { groupAppointmentsByPeriod } from "@/utils/appointments";
+import { endOfDay, parseISO, startOfDay } from "date-fns";
+type SearchParams = Promise<{ date?: string }>;
 
-export default async function Home() {
-  const appointments = await prisma.appointment.findMany();
+type HomeProps = {
+  searchParams: SearchParams;
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const { date } = await searchParams;
+  const selectedDate = date ? parseISO(date) : new Date();
+  const appointments = await prisma.appointment.findMany({
+    where: {
+      scheduleAt: {
+        gte: startOfDay(selectedDate),
+        lte: endOfDay(selectedDate),
+      },
+    },
+    orderBy: {
+      scheduleAt: "asc",
+    },
+  });
+
   const periods = groupAppointmentsByPeriod(appointments);
 
   return (
     <div className="bg-background-primary p-6 gap-4 flex flex-col flex-1">
-      <header className="flex flex-row justify-between mb-8">
+      <div className="flex flex-col items-start mb-8 gap-4 md:flex-row md:items-center  justify-between  md:gap-4">
         <div className="flex-1">
           <h1 className="text-title-size text-content-primary text-para">
             Sua agenda
@@ -19,7 +39,8 @@ export default async function Home() {
             Aqui você pode ver todos os clientes e serviços agendados para hoje.
           </p>
         </div>
-      </header>
+        <DatePicker />
+      </div>
       <div className="flex flex-col gap-4 pn-24 md:pd-0 mb-20">
         {periods.map((period) => (
           <PeriodSection key={period.type} period={period} />

@@ -1,3 +1,4 @@
+import Header from "@/components/Header";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
@@ -28,7 +29,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${interTight.variable} antialiased`}>
-        {children}
+        <Header />
+        <div className="max-w-3xl mx-auto">
+          <main className="flex flex-1 flex-col mt-12">{children}</main>
+        </div>
         <Toaster position="top-right" />
       </body>
     </html>
