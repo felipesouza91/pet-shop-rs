@@ -17,9 +17,7 @@ type AppointmentData = zod.infer<typeof appointmentSchema>;
 export async function createAppointment(data: AppointmentData) {
   try {
     const parsedData = appointmentSchema.parse(data);
-    const { scheduleAt } = parsedData;
-    const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
-    console.log(formateDate);
+    const formateDate = toZonedTime(parsedData.scheduleAt, "America/Sao_Paulo");
     const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
 
@@ -31,7 +29,7 @@ export async function createAppointment(data: AppointmentData) {
     }
     const existingAppointment = await prisma.appointment.findFirst({
       where: {
-        scheduleAt,
+        scheduleAt: formateDate,
       },
     });
 
@@ -40,7 +38,9 @@ export async function createAppointment(data: AppointmentData) {
         error: "Ja existe um agendamento nesse horario",
       };
     }
-    await prisma.appointment.create({ data: { ...parsedData } });
+    await prisma.appointment.create({
+      data: { ...parsedData, scheduleAt: formateDate },
+    });
     revalidatePath("/");
   } catch (error) {
     console.error("Validation error:", error);
@@ -66,10 +66,7 @@ export async function updateAppointment(id: string, data: AppointmentData) {
       };
     }
 
-    const { scheduleAt } = parsedData;
-    const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
-    console.log(formateDate);
-
+    const formateDate = toZonedTime(data.scheduleAt, "America/Sao_Paulo");
     const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
     if (!isMorning && !isAfternoon && !isEvening) {
@@ -80,7 +77,7 @@ export async function updateAppointment(id: string, data: AppointmentData) {
     }
     const existingAppointment = await prisma.appointment.findFirst({
       where: {
-        scheduleAt,
+        scheduleAt: formateDate,
         id: {
           not: id,
         },
@@ -93,7 +90,7 @@ export async function updateAppointment(id: string, data: AppointmentData) {
     }
     await prisma.appointment.update({
       where: { id },
-      data: { ...parsedData },
+      data: { ...parsedData, scheduleAt: formateDate },
     });
     revalidatePath("/");
   } catch (error) {
