@@ -67,8 +67,8 @@ export async function updateAppointment(id: string, data: AppointmentData) {
 
     const { scheduleAt } = parsedData;
 
-    const hour = scheduleAt.getHours();
-    const { isAfternoon, isEvening, isMorning } = calculatePeriod(hour);
+    const hour = format(scheduleAt, "HH");
+    const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
     if (!isMorning && !isAfternoon && !isEvening) {
       return {
         error:
