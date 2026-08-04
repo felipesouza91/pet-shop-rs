@@ -19,6 +19,7 @@ export async function createAppointment(data: AppointmentData) {
     const parsedData = appointmentSchema.parse(data);
     const { scheduleAt } = parsedData;
     const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
+    console.log(formateDate);
     const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
 
@@ -67,6 +68,8 @@ export async function updateAppointment(id: string, data: AppointmentData) {
 
     const { scheduleAt } = parsedData;
     const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
+    console.log(formateDate);
+
     const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
     if (!isMorning && !isAfternoon && !isEvening) {
