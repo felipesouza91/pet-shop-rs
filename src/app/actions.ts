@@ -1,7 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
 import { calculatePeriod } from "@/utils/appointments";
-import { format } from "date-fns";
 import { revalidatePath } from "next/cache";
 import * as zod from "zod";
 
@@ -19,7 +18,8 @@ export async function createAppointment(data: AppointmentData) {
   try {
     const parsedData = appointmentSchema.parse(data);
     const { scheduleAt } = parsedData;
-    const hour = format(scheduleAt, "HH");
+    console.log(parsedData);
+    const hour = scheduleAt.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
 
     if (!isMorning && !isAfternoon && !isEvening) {
@@ -67,7 +67,7 @@ export async function updateAppointment(id: string, data: AppointmentData) {
 
     const { scheduleAt } = parsedData;
 
-    const hour = format(scheduleAt, "HH");
+    const hour = scheduleAt.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
     if (!isMorning && !isAfternoon && !isEvening) {
       return {

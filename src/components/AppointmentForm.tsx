@@ -117,7 +117,7 @@ const AppointmentForm: React.FC<AppointmentFormProps> = ({
       Number(minutes),
     );
     const dataToSend = { ...data, scheduleAt: scheduleDateTime };
-
+    console.log(dataToSend);
     if (apppointment && apppointment.id) {
       const result = await updateAppointment(apppointment.id, dataToSend);
       if (result?.error) {
