@@ -1,9 +1,9 @@
 "use server";
 import { prisma } from "@/lib/prisma";
 import { calculatePeriod } from "@/utils/appointments";
+import { toZonedTime } from "date-fns-tz";
 import { revalidatePath } from "next/cache";
 import * as zod from "zod";
-
 const appointmentSchema = zod.object({
   tutorName: zod.string(),
   petName: zod.string(),
@@ -18,8 +18,8 @@ export async function createAppointment(data: AppointmentData) {
   try {
     const parsedData = appointmentSchema.parse(data);
     const { scheduleAt } = parsedData;
-    console.log(parsedData);
-    const hour = scheduleAt.getHours();
+    const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
+    const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
 
     if (!isMorning && !isAfternoon && !isEvening) {
@@ -66,8 +66,8 @@ export async function updateAppointment(id: string, data: AppointmentData) {
     }
 
     const { scheduleAt } = parsedData;
-
-    const hour = scheduleAt.getHours();
+    const formateDate = toZonedTime(scheduleAt, "America/Sao_Paulo");
+    const hour = formateDate.getHours();
     const { isAfternoon, isEvening, isMorning } = calculatePeriod(Number(hour));
     if (!isMorning && !isAfternoon && !isEvening) {
       return {
