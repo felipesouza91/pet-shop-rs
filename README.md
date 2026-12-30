@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pet Shop
 
-## Getting Started
+A Next.js application for managing pet shop appointment schedules (clients, pets, phones, descriptions, and time slots).
 
-First, run the development server:
+## Features
+
+- Home page (`src/app/page.tsx`) lists appointments for the selected date, grouped by period:
+  - Morning (09:00–12:00), Afternoon (13:00–18:00), Night (19:00–21:00).
+- Date navigation via the date picker (`src/components/DatePicker.tsx`); the selected date is passed through the `?date=yyyy-MM-dd` query parameter.
+- Create, update, and delete appointments using server actions (`src/app/actions.ts`) and the form/dialog components (`src/components/AppointmentForm.tsx`, `src/components/AppointmentCard.tsx`).
+- Validation with Zod (via react-hook-form and zodResolver):
+  - `tutorName` and `petName` must have at least 3 characters; `description` must have at least 3 characters; `phone` must contain 11 digits.
+  - The date and time cannot be in the past.
+  - Appointments are only allowed between 09:00–12:00, 13:00–18:00, and 19:00–21:00.
+  - Two appointments cannot occupy the same datetime.
+- Times are stored in UTC and interpreted in the `America/Sao_Paulo` timezone (via `date-fns-tz`).
+- Data is persisted in PostgreSQL with Prisma: model `Appointment` (`tutorName`, `petName`, `phone`, `description`, `scheduleAt`).
+
+## Tech Stack
+
+- [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript
+- [Prisma 7](https://www.prisma.io) with PostgreSQL, using the `PrismaPg` driver adapter
+- Tailwind CSS v4 with shadcn-style UI components (Base UI primitives, class-variance-authority, tailwind-merge)
+- react-hook-form, Zod, react-imask (phone mask), date-fns, date-fns-tz, react-day-picker
+- sonner (toasts) and lucide-react (icons)
+
+## Prerequisites
+
+- Node.js with npm
+- PostgreSQL 17, or Docker to run the provided compose file
+
+## Installation
+
+```bash
+npm install
+cp .env.exemple .env
+# set DATABASE_URL in .env, for example with the docker-compose credentials:
+# DATABASE_URL="postgresql://docker:docker@localhost:5432/petshop"
+docker compose up -d
+npm run build
+```
+
+`npm run build` runs `prisma generate`, applies pending migrations with `prisma migrate deploy`, and builds the Next.js app. To start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL` environment variable (used by Prisma and the PrismaPg adapter). The template is in `.env.exemple`.
+- Docker Compose (`docker-compose.yaml`) provides PostgreSQL 17 on `localhost:5432` with user `docker`, password `docker`, database `petshop`.
 
-## Learn More
+Available scripts:
 
-To learn more about Next.js, take a look at the following resources:
+| Command                      | Description                                              |
+| ---------------------------- | -------------------------------------------------------- |
+| `npm run dev`                | Start the Next.js dev server                             |
+| `npm run build`              | Generate the Prisma client, deploy migrations, and build |
+| `npm run start`              | Start the production server                              |
+| `npm run lint`               | Run ESLint                                               |
+| `npm run format`             | Format files with Prettier                               |
+| `npm run validate:typecheck` | Type-check with `tsc --noEmit`                           |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Pre-commit runs Prettier on staged files and type-checks staged TypeScript files; pre-push runs the type-check.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+├── docker-compose.yaml
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+├── public/
+└── src/
+    ├── app/            # Next.js App Router entry (layout, page, server actions)
+    ├── components/     # Feature components (Header, Logo, DatePicker, forms, cards) and ui/
+    ├── lib/            # Prisma client setup and utilities
+    ├── styles/         # Global styles
+    ├── types/          # Shared TypeScript types
+    └── utils/          # date/period helpers and mock data
+```
